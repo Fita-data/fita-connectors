@@ -1,0 +1,8 @@
+version: 1
+configs:
+  - name: default
+    config: {api_token: demo-token-123456}
+invalid_configs:
+  - name: no token
+    config: {}
+    expect_message: api_token

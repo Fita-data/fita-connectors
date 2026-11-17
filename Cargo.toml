@@ -1,6 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["crates/airbyte-protocol", "connectors/source-excel-multisheet"]
+members = [
+    "crates/airbyte-protocol",
+    "crates/airbyte-testkit",
+    "connectors/source-excel-multisheet",
+    "tools/connector-doctor",
+    "tools/mock-source",
+]
 
 [workspace.package]
 edition = "2021"
@@ -9,5 +15,6 @@ publish = false
 
 [workspace.dependencies]
 airbyte-protocol = { path = "crates/airbyte-protocol" }
+airbyte-testkit = { path = "crates/airbyte-testkit" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

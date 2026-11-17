@@ -29,20 +29,27 @@ Use the types in `crates/airbyte-protocol`. Do not build JSON by hand.
 connectors/source-<name>/
   Cargo.toml
   src/main.rs          command parsing only
+  src/lib.rs           the modules and the commands, so tests can use them
   src/spec.rs          config schema
   src/client.rs        talks to the source
   src/streams.rs       one function per stream
-  tests/               protocol tests with recorded responses
+  tests/               every test: unit tests through the public API, protocol tests with recorded responses
+  doctor.yml           configs and expectations for connector-doctor
   Dockerfile
+  metadata.yaml        image name, version and definition id for Airbyte
   README.md            config fields, permissions needed, known limits
 ```
 
+`cargo doctor fix connectors/source-<name> --apply` creates the Dockerfile, metadata.yaml and README skeleton for a new connector.
+
 ## Testing
 
+- Tests live in `tests/`, never in `src/`. Test through the public API of `src/lib.rs`; if a test needs something private, that is a sign it belongs in its own public module.
 - Unit tests for parsing and type mapping.
 - Protocol tests that run the binary and check every line is a valid message.
 - Tests against a real instance in a container when one exists. Otherwise against recorded responses in `tests/fixtures/`.
 - Recorded responses must be anonymized or synthetic before they are committed. Never commit a real response from a customer system.
+- `cargo doctor check connectors/source-<name>` must report no errors before a pull request. It runs the connector the way the Airbyte platform does and checks every message against the official protocol. See [tools/connector-doctor/README.md](../tools/connector-doctor/README.md).
 
 ## SAP S/4HANA notes
 

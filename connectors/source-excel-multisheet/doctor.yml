@@ -1,0 +1,35 @@
+# Scenario for connector-doctor. Synthetic data only.
+version: 1
+setup:
+  example: doctor_fixtures
+configs:
+  - name: two sheets
+    config:
+      path: "{fixtures}/book.xlsx"
+      sheets: [Customers, Products]
+      header_row: 3
+  - name: every sheet
+    config:
+      path: "{fixtures}/book.xlsx"
+      header_row: 3
+invalid_configs:
+  - name: missing file
+    config:
+      path: "{fixtures}/missing.xlsx"
+    expect_message: missing.xlsx
+  - name: unknown sheet
+    config:
+      path: "{fixtures}/book.xlsx"
+      sheets: [Invoices]
+      header_row: 3
+    expect_message: Invoices
+  - name: header row zero
+    config:
+      path: "{fixtures}/book.xlsx"
+      header_row: 0
+    expect_message: header_row
+read:
+  streams: [Customers, Products]
+  expect_records:
+    Customers: 3
+    Products: 2500

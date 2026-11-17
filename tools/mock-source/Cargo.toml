@@ -1,0 +1,10 @@
+[package]
+name = "mock-source"
+version = "0.1.0"
+description = "A source connector that breaks Airbyte rules on demand, used to test connector-doctor"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true

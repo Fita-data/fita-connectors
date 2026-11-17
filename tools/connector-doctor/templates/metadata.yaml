@@ -1,0 +1,14 @@
+data:
+  name: {{title}}
+  connectorType: source
+  connectorSubtype: {{subtype}}
+  definitionId: {{definition_id}}
+  dockerRepository: {{docker_repository}}
+  dockerImageTag: {{version}}
+  documentationUrl: {{documentation_url}}
+  license: Apache-2.0
+  releaseStage: alpha
+  supportLevel: community
+  tags:
+    - language:rust
+metadataSpecVersion: "1.0"

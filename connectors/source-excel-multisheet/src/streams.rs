@@ -3,10 +3,10 @@
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
 
-use airbyte_protocol::{AirbyteMessage, AirbyteStream, MessageWriter, SyncMode};
+use airbyte_protocol::{AirbyteMessage, AirbyteStream, ConnectorError, MessageWriter, SyncMode};
 use serde_json::{json, Map, Value};
 
-use crate::client::{ConnectorError, RowReader, Workbook};
+use crate::client::{RowReader, Workbook};
 
 /// Field that holds the Excel row number. It is the primary key and the resume cursor.
 pub const ROW_FIELD: &str = "_row";
@@ -148,39 +148,4 @@ pub fn read_stream<W: Write>(
 
 pub fn state(sheet: &str, last_row: u32) -> AirbyteMessage {
     AirbyteMessage::stream_state(sheet, json!({ "last_row": last_row }))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn letters() {
-        assert_eq!(column_letter(0), "A");
-        assert_eq!(column_letter(25), "Z");
-        assert_eq!(column_letter(26), "AA");
-        assert_eq!(column_letter(701), "ZZ");
-        assert_eq!(column_letter(702), "AAA");
-    }
-
-    #[test]
-    fn header_names() {
-        let cells = vec![
-            (0, json!("Id")),
-            (1, json!(" Name ")),
-            (3, json!("Name")),
-            (4, json!(2024)),
-            (5, json!("_row")),
-        ];
-        let names: Vec<String> = columns(&cells).into_iter().map(|c| c.name).collect();
-        assert_eq!(
-            names,
-            vec!["Id", "Name", "column_C", "Name_2", "2024", "_row_2"]
-        );
-    }
-
-    #[test]
-    fn empty_header() {
-        assert!(columns(&[]).is_empty());
-    }
 }

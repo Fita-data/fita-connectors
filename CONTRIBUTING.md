@@ -28,7 +28,13 @@ Run these before pushing a branch. CI runs the same.
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+cargo doctor check connectors/source-<name>   # for every connector you changed
 ```
+
+## Code
+
+- Tests go in the `tests/` folder of each crate, never inside implementation files. Test through the public API.
+- One responsibility per module. When something has variants, like fix kinds or output formats, put each behind a small trait and pick it with a factory or a registry instead of growing a `match` in many places.
 
 ## Pull requests
 

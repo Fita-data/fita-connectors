@@ -4,31 +4,10 @@ use std::fs::File;
 use std::io::BufReader;
 use std::path::Path;
 
-use airbyte_protocol::FailureType;
+use airbyte_protocol::ConnectorError;
 use calamine::{open_workbook, DataRef, ExcelDateTime, Reader, Xlsx, XlsxCellReader};
 use chrono::NaiveTime;
 use serde_json::{Number, Value};
-
-#[derive(Debug)]
-pub struct ConnectorError {
-    pub failure_type: FailureType,
-    pub message: String,
-}
-
-impl ConnectorError {
-    pub fn system(message: impl Into<String>) -> Self {
-        Self {
-            failure_type: FailureType::SystemError,
-            message: message.into(),
-        }
-    }
-}
-
-impl From<std::io::Error> for ConnectorError {
-    fn from(e: std::io::Error) -> Self {
-        Self::system(format!("Cannot write output: {e}"))
-    }
-}
 
 pub struct Workbook {
     xlsx: Xlsx<BufReader<File>>,
@@ -174,39 +153,18 @@ fn float(f: f64) -> Value {
 }
 
 fn datetime(dt: &ExcelDateTime) -> Value {
-    if dt.is_duration() {
-        if let Some(d) = dt.as_duration() {
-            return Value::String(d.to_string());
-        }
-    } else if let Some(d) = dt.as_datetime() {
-        let text = if d.time() == NaiveTime::MIN {
-            d.format("%Y-%m-%d").to_string()
-        } else {
-            d.format("%Y-%m-%dT%H:%M:%S").to_string()
-        };
-        return Value::String(text);
-    }
-    float(dt.as_f64())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn numbers() {
-        assert_eq!(to_json(&DataRef::Float(3.0)), json!(3));
-        assert_eq!(to_json(&DataRef::Float(-2.5)), json!(-2.5));
-        assert_eq!(to_json(&DataRef::Float(1e300)), json!(1e300));
-        assert_eq!(to_json(&DataRef::Float(f64::NAN)), json!("NaN"));
-        assert_eq!(to_json(&DataRef::Int(7)), json!(7));
-    }
-
-    #[test]
-    fn text_bool_and_empty() {
-        assert_eq!(to_json(&DataRef::SharedString("a")), json!("a"));
-        assert_eq!(to_json(&DataRef::Bool(false)), json!(false));
-        assert_eq!(to_json(&DataRef::Empty), Value::Null);
-    }
+    let text = if dt.is_duration() {
+        dt.as_duration().map(|d| d.to_string())
+    } else {
+        dt.as_datetime().map(|d| {
+            if d.time() == NaiveTime::MIN {
+                d.format("%Y-%m-%d").to_string()
+            } else {
+                d.format("%Y-%m-%dT%H:%M:%S").to_string()
+            }
+        })
+    };
+    // A serial number outside the calendar stays a number.
+    text.map(Value::String)
+        .unwrap_or_else(|| float(dt.as_f64()))
 }

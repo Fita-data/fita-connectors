@@ -1,12 +1,10 @@
 //! Connector config and its JSON Schema.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use airbyte_protocol::FailureType;
+use airbyte_protocol::ConnectorError;
 use serde::Deserialize;
 use serde_json::{json, Value};
-
-use crate::client::ConnectorError;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Config {
@@ -25,18 +23,14 @@ fn default_header_row() -> u32 {
 }
 
 impl Config {
-    pub fn load(path: &Path) -> Result<Self, ConnectorError> {
-        let text = std::fs::read_to_string(path).map_err(|e| {
-            ConnectorError::config(format!("Cannot read config file {}: {e}", path.display()))
-        })?;
-        let config: Config = serde_json::from_str(&text)
-            .map_err(|e| ConnectorError::config(format!("Invalid config: {e}")))?;
-        if config.header_row == 0 {
+    /// What the JSON Schema cannot enforce once the config is parsed.
+    pub fn validate(&self) -> Result<(), ConnectorError> {
+        if self.header_row == 0 {
             return Err(ConnectorError::config(
                 "header_row starts at 1, the first row of the sheet",
             ));
         }
-        Ok(config)
+        Ok(())
     }
 }
 
@@ -72,13 +66,4 @@ pub fn connection_specification() -> Value {
             }
         }
     })
-}
-
-impl ConnectorError {
-    pub fn config(message: impl Into<String>) -> Self {
-        Self {
-            failure_type: FailureType::ConfigError,
-            message: message.into(),
-        }
-    }
 }

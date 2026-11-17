@@ -9,10 +9,12 @@ publish.workspace = true
 airbyte-protocol.workspace = true
 calamine = { version = "0.38", features = ["dates"] }
 chrono = { version = "0.4", default-features = false, features = ["alloc"] }
-clap = { version = "4", features = ["derive"] }
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
+airbyte-testkit.workspace = true
 rust_xlsxwriter = "0.102"
 tempfile = "3"
+# Same features as calamine uses, so no new crates. Used to corrupt a workbook in a test.
+zip = { version = "9", default-features = false, features = ["deflate"] }
