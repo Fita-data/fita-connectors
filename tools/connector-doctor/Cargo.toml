@@ -15,7 +15,7 @@ serde.workspace = true
 serde_json.workspace = true
 serde_norway = "0.9"
 similar = "3"
-syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+syn = { version = "3", features = ["full", "visit", "extra-traits"] }
 tempfile = "3"
 toml_edit = "0.23"
 uuid = { version = "1", features = ["v4"] }
