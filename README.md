@@ -1,6 +1,6 @@
 # fita-connectors
 
-[![CI](https://github.com/Fita-data/fita-connectors/actions/workflows/ci.yml/badge.svg)](https://github.com/Fita-data/fita-connectors/actions) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Docs](https://img.shields.io/badge/docs-fita-243554)](https://fita-data.github.io/fita-docs/)
+[![CI](https://github.com/Fita-data/fita-connectors/actions/workflows/ci.yml/badge.svg)](https://github.com/Fita-data/fita-connectors/actions) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Docs](https://img.shields.io/badge/docs-fita-243554)](https://docs.gathered.so/)
 
 > **Experimental.** Nothing here is needed to use [fita](https://github.com/Fita-data/fita) 0.1, and nothing here is published. fita 0.1 reads CSV and Excel files and PostgreSQL by itself. This repository is where connectors for later versions are being worked out; expect breaking changes.
 
