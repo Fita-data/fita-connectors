@@ -16,6 +16,11 @@ pub trait Source {
     /// JSON Schema of the config, for the SPEC message.
     fn spec(&self) -> Value;
 
+    /// Where the connector is documented, for the SPEC message. The platform links to it.
+    fn documentation_url(&self) -> Option<String> {
+        None
+    }
+
     /// Rules on the config that its JSON Schema cannot state. Runs after the config is loaded,
     /// before `check`, `discover` and `read`.
     fn validate(&self, _config: &Self::Config) -> Result<(), ConnectorError> {

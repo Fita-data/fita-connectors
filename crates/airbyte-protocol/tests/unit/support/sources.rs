@@ -24,6 +24,10 @@ impl Source for Fake {
         json!({"type": "object", "properties": {"fail": {"type": "string"}}})
     }
 
+    fn documentation_url(&self) -> Option<String> {
+        Some("https://docs.example.com/fake-source".into())
+    }
+
     fn validate(&self, config: &FakeConfig) -> Result<(), ConnectorError> {
         match config.fail.as_str() {
             "validate" => Err(ConnectorError::config("fail must not be validate")),

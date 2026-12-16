@@ -26,8 +26,10 @@ pub use message::connection::{ConnectionStatus, Status};
 pub use message::log::{LogLevel, LogMessage};
 pub use message::record::RecordMessage;
 pub use message::spec::ConnectorSpecification;
-pub use message::state::{StateMessage, StateType, StreamDescriptor, StreamState};
-pub use message::trace::{ErrorTrace, FailureType, TraceMessage, TraceType};
+pub use message::state::{StateMessage, StateStats, StateType, StreamDescriptor, StreamState};
+pub use message::trace::{
+    ErrorTrace, FailureType, StreamStatus, StreamStatusTrace, TraceMessage, TraceType,
+};
 pub use message::AirbyteMessage;
 pub use runner::{run, run_with};
 pub use source::Source;

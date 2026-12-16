@@ -22,8 +22,8 @@ use connection::{ConnectionStatus, Status};
 use log::{LogLevel, LogMessage};
 use record::RecordMessage;
 use spec::ConnectorSpecification;
-use state::StateMessage;
-use trace::{ErrorTrace, FailureType, TraceMessage, TraceType};
+use state::{StateMessage, StateStats, StreamDescriptor};
+use trace::{ErrorTrace, FailureType, StreamStatus, StreamStatusTrace, TraceMessage, TraceType};
 
 /// A single line of connector output.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -104,6 +104,38 @@ impl AirbyteMessage {
         }
     }
 
+    /// A stream state that also says how many records of the stream were emitted since its
+    /// previous state.
+    pub fn stream_state_with_count(
+        stream: impl Into<String>,
+        stream_state: Value,
+        record_count: u64,
+    ) -> Self {
+        let mut state = StateMessage::stream(stream, stream_state);
+        state.source_stats = Some(StateStats {
+            record_count: record_count as f64,
+        });
+        Self::State { state }
+    }
+
+    /// A STREAM_STATUS trace for `stream`.
+    pub fn stream_status(stream: impl Into<String>, status: StreamStatus) -> Self {
+        Self::Trace {
+            trace: TraceMessage {
+                trace_type: TraceType::StreamStatus,
+                emitted_at: now_millis() as f64,
+                error: None,
+                stream_status: Some(StreamStatusTrace {
+                    stream_descriptor: StreamDescriptor {
+                        name: stream.into(),
+                        namespace: None,
+                    },
+                    status,
+                }),
+            },
+        }
+    }
+
     pub fn log(level: LogLevel, message: impl Into<String>) -> Self {
         Self::Log {
             log: LogMessage {
@@ -125,6 +157,7 @@ impl AirbyteMessage {
                     stack_trace: None,
                     failure_type: Some(failure_type),
                 }),
+                stream_status: None,
             },
         }
     }

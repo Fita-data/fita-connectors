@@ -17,6 +17,12 @@ pub struct AirbyteStream {
     pub source_defined_primary_key: Option<Vec<Vec<String>>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub namespace: Option<String>,
+    /// Whether the source picks the cursor itself. The protocol requires it with `is_resumable`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_defined_cursor: Option<bool>,
+    /// Whether a failed full refresh can resume from its last state instead of starting over.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is_resumable: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

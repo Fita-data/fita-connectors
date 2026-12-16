@@ -23,6 +23,10 @@ impl Source for ExcelSource {
         spec::connection_specification()
     }
 
+    fn documentation_url(&self) -> Option<String> {
+        Some(spec::DOCUMENTATION_URL.to_string())
+    }
+
     fn validate(&self, config: &Config) -> Result<(), ConnectorError> {
         config.validate()
     }
@@ -84,10 +88,14 @@ impl Source for ExcelSource {
     }
 }
 
-/// Last emitted row of `sheet`, from the state Airbyte passes back. 0 when there is none.
+/// Last emitted row of `sheet`, from the state Airbyte passes back. 0 when there is none, or
+/// when the previous read reached the end of the sheet: a new full refresh reads it all again.
 fn last_row(state: &StreamStates, sheet: &str) -> u32 {
+    let state = state.get(sheet);
+    if state.and_then(|s| s.get(streams::COMPLETE)) == Some(&Value::Bool(true)) {
+        return 0;
+    }
     state
-        .get(sheet)
         .and_then(|s| s.get("last_row"))
         .and_then(Value::as_u64)
         .and_then(|row| u32::try_from(row).ok())

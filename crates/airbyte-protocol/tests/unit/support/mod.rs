@@ -19,6 +19,8 @@ pub fn stream(name: &str) -> AirbyteStream {
         supported_sync_modes: vec![SyncMode::FullRefresh],
         source_defined_primary_key: None,
         namespace: None,
+        source_defined_cursor: None,
+        is_resumable: None,
     }
 }
 

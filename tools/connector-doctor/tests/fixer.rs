@@ -35,6 +35,7 @@ fn options(connector: &Path, rules: &[&str]) -> Options {
 
 #[test]
 fn fixes_protocol_bugs_and_spec_and_verifies_them() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = workspace();
     // A draft file that is not part of the build and does not parse: fixes skip it.
@@ -101,6 +102,7 @@ fn fixes_protocol_bugs_and_spec_and_verifies_them() {
 
 #[test]
 fn reverts_a_fix_that_breaks_the_build() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = workspace();
     let proto_path = connector.join("../../crates/proto/src/lib.rs");

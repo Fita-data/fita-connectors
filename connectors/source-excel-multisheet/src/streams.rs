@@ -3,7 +3,9 @@
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
 
-use airbyte_protocol::{AirbyteMessage, AirbyteStream, ConnectorError, MessageWriter, SyncMode};
+use airbyte_protocol::{
+    AirbyteMessage, AirbyteStream, ConnectorError, MessageWriter, StreamStatus, SyncMode,
+};
 use serde_json::{json, Map, Value};
 
 use crate::client::{RowReader, Workbook};
@@ -11,6 +13,10 @@ use crate::client::{RowReader, Workbook};
 /// Field that holds the Excel row number. It is the primary key and the resume cursor.
 pub const ROW_FIELD: &str = "_row";
 pub const STATE_EVERY: u64 = 1_000;
+/// Key of the final state of a read that reached the end of the sheet. The next read starts
+/// from the first row again, so a full refresh never skips rows. The name is the one the
+/// Airbyte CDK uses.
+pub const COMPLETE: &str = "__ab_full_refresh_sync_complete";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Column {
@@ -106,11 +112,15 @@ pub fn discover_stream(
         supported_sync_modes: vec![SyncMode::FullRefresh],
         source_defined_primary_key: Some(vec![vec![ROW_FIELD.to_string()]]),
         namespace: None,
+        source_defined_cursor: Some(true),
+        is_resumable: Some(true),
     })
 }
 
 /// Emits one record per data row after `start_after` (an Excel row number), with a STATE every
-/// [`STATE_EVERY`] records and one at the end. Returns the number of records.
+/// [`STATE_EVERY`] records and a final one marked [`COMPLETE`]. Each state counts the records
+/// since the previous one, and STREAM_STATUS traces go before the first record and after the
+/// last state. Returns the number of records.
 pub fn read_stream<W: Write>(
     workbook: &mut Workbook,
     sheet: &str,
@@ -120,11 +130,20 @@ pub fn read_stream<W: Write>(
 ) -> Result<u64, ConnectorError> {
     let mut rows = workbook.rows(sheet)?;
     let columns = read_header(&mut rows, sheet, header_row)?;
+    out.write(&AirbyteMessage::stream_status(sheet, StreamStatus::Started))?;
+    out.write(&AirbyteMessage::stream_status(sheet, StreamStatus::Running))?;
     let mut count = 0;
+    let mut since_state = 0;
     let mut last_row = start_after.max(header_row);
     while let Some(row) = rows.next_row()? {
         if row.number <= last_row {
             continue;
+        }
+        // The checkpoint of a full batch goes out when another row follows: at the end of the
+        // sheet the final state takes its place, so a read never ends with two states.
+        if since_state == STATE_EVERY {
+            out.write(&state(sheet, last_row, since_state))?;
+            since_state = 0;
         }
         let mut values: HashMap<u32, Value> = row.cells.into_iter().collect();
         let mut data = Map::new();
@@ -136,16 +155,26 @@ pub fn read_stream<W: Write>(
         out.write(&AirbyteMessage::record(sheet, Value::Object(data)))?;
         last_row = row.number;
         count += 1;
-        if count % STATE_EVERY == 0 {
-            out.write(&state(sheet, last_row))?;
-        }
+        since_state += 1;
     }
-    if count % STATE_EVERY != 0 || count == 0 {
-        out.write(&state(sheet, last_row))?;
-    }
+    out.write(&final_state(sheet, last_row, since_state))?;
+    out.write(&AirbyteMessage::stream_status(
+        sheet,
+        StreamStatus::Complete,
+    ))?;
     Ok(count)
 }
 
-pub fn state(sheet: &str, last_row: u32) -> AirbyteMessage {
-    AirbyteMessage::stream_state(sheet, json!({ "last_row": last_row }))
+/// A checkpoint after `last_row`, counting the `records` emitted since the previous state.
+pub fn state(sheet: &str, last_row: u32, records: u64) -> AirbyteMessage {
+    AirbyteMessage::stream_state_with_count(sheet, json!({ "last_row": last_row }), records)
+}
+
+/// The state at the end of the sheet: the next read starts again from the first row.
+pub fn final_state(sheet: &str, last_row: u32, records: u64) -> AirbyteMessage {
+    AirbyteMessage::stream_state_with_count(
+        sheet,
+        json!({ "last_row": last_row, COMPLETE: true }),
+        records,
+    )
 }

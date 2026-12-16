@@ -9,6 +9,13 @@ pub struct StateMessage {
     pub state_type: StateType,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stream: Option<StreamState>,
+    /// What the source emitted since its previous state, for the platform to check.
+    #[serde(
+        default,
+        rename = "sourceStats",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub source_stats: Option<StateStats>,
 }
 
 impl StateMessage {
@@ -22,8 +29,17 @@ impl StateMessage {
                 },
                 stream_state: Some(stream_state),
             }),
+            source_stats: None,
         }
     }
+}
+
+/// Counts carried by a state.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StateStats {
+    /// Records of the stream emitted since its previous state. A double in the protocol.
+    #[serde(rename = "recordCount")]
+    pub record_count: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

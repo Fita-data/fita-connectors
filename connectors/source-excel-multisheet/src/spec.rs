@@ -34,6 +34,10 @@ impl Config {
     }
 }
 
+/// Where the connector is documented.
+pub const DOCUMENTATION_URL: &str =
+    "https://github.com/Fita-data/fita-connectors/tree/main/connectors/source-excel-multisheet";
+
 pub fn connection_specification() -> Value {
     json!({
         "$schema": "http://json-schema.org/draft-07/schema#",

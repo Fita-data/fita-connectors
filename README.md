@@ -12,7 +12,7 @@ Connectors that speak the [Airbyte protocol](https://docs.airbyte.com/understand
 | --- | --- |
 | `crates/airbyte-protocol` | Message types, serialization and a runner for the four commands, tested against the official protocol schema. |
 | `crates/airbyte-testkit` | Helpers to run a connector binary in tests. |
-| `connectors/source-excel-multisheet` | Workbooks with several sheets and header offsets. Reads; does not pass `connector-doctor` yet: no README, Dockerfile or metadata.yaml, and a second full refresh reads nothing. |
+| `connectors/source-excel-multisheet` | Workbooks with several sheets and header offsets. Reads, resumes from its last state, counts records in each state and reports stream status. `connector-doctor` still asks for its README, Dockerfile and metadata.yaml. |
 | `tools/connector-doctor` | Checks a connector for Airbyte compatibility, fixes the simple problems and explains the rest. |
 | `tools/mock-source` | A connector that breaks rules on demand, to test `connector-doctor`. |
 

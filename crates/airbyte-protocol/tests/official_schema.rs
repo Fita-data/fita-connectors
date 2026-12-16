@@ -24,6 +24,8 @@ fn every_message() -> Vec<AirbyteMessage> {
             supported_sync_modes: vec![SyncMode::FullRefresh, SyncMode::Incremental],
             source_defined_primary_key: Some(vec![vec!["id".into()]]),
             namespace: Some("shop".into()),
+            source_defined_cursor: Some(true),
+            is_resumable: Some(true),
         }]),
         AirbyteMessage::Record {
             record: RecordMessage {
@@ -34,6 +36,7 @@ fn every_message() -> Vec<AirbyteMessage> {
             },
         },
         AirbyteMessage::stream_state("users", json!({"offset": 1})),
+        AirbyteMessage::stream_state_with_count("users", json!({"offset": 2}), 1),
         AirbyteMessage::State {
             state: StateMessage {
                 state_type: StateType::Stream,
@@ -44,6 +47,7 @@ fn every_message() -> Vec<AirbyteMessage> {
                     },
                     stream_state: None,
                 }),
+                source_stats: Some(StateStats { record_count: 0.0 }),
             },
         },
         AirbyteMessage::Trace {
@@ -56,9 +60,18 @@ fn every_message() -> Vec<AirbyteMessage> {
                     stack_trace: Some("at main".into()),
                     failure_type: Some(FailureType::TransientError),
                 }),
+                stream_status: None,
             },
         },
     ];
+    for status in [
+        StreamStatus::Started,
+        StreamStatus::Running,
+        StreamStatus::Complete,
+        StreamStatus::Incomplete,
+    ] {
+        messages.push(AirbyteMessage::stream_status("users", status));
+    }
     for level in [
         LogLevel::Fatal,
         LogLevel::Error,

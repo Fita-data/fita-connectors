@@ -38,6 +38,7 @@ fn git(cwd: &Path, args: &[&str]) {
 
 #[test]
 fn lists_and_explains_rules() {
+    let _fixture = common::fixture_lock();
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
     let list = doctor(&["list-rules"], here);
     assert!(list.status.success());
@@ -59,6 +60,7 @@ fn lists_and_explains_rules() {
 
 #[test]
 fn check_reports_and_exits_with_1_on_errors() {
+    let _fixture = common::fixture_lock();
     let (dir, connector) = copy_workspace();
     let out_dir = dir.path().join("out");
     let c = connector.to_str().unwrap();
@@ -146,6 +148,7 @@ fn check_reports_and_exits_with_1_on_errors() {
 
 #[test]
 fn fix_shows_diffs_and_applies_only_on_a_clean_git_tree() {
+    let _fixture = common::fixture_lock();
     let (dir, connector) = copy_workspace();
     let out_dir = dir.path().join("out");
     let c = connector.to_str().unwrap();
@@ -213,6 +216,7 @@ fn fix_shows_diffs_and_applies_only_on_a_clean_git_tree() {
 
 #[test]
 fn a_closed_pipe_does_not_crash() {
+    let _fixture = common::fixture_lock();
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut child = Command::new(env!("CARGO_BIN_EXE_connector-doctor"))
         .arg("list-rules")

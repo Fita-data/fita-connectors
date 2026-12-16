@@ -75,6 +75,8 @@ fn every_message_round_trips() {
             supported_sync_modes: vec![SyncMode::FullRefresh],
             source_defined_primary_key: Some(vec![vec!["id".into()]]),
             namespace: None,
+            source_defined_cursor: None,
+            is_resumable: None,
         }]),
         AirbyteMessage::record("s", json!({"id": 1})),
         AirbyteMessage::stream_state("s", json!({"last_row": 1})),
@@ -102,4 +104,54 @@ fn reads_configured_catalog() {
     }))
     .unwrap();
     assert_eq!(catalog.streams[0].stream.name, "Customers");
+}
+
+#[test]
+fn a_state_can_count_the_records_since_the_previous_one() {
+    let value: Value = serde_json::from_str(&to_line(&AirbyteMessage::stream_state_with_count(
+        "Sheet1",
+        json!({"last_row": 10}),
+        9,
+    )))
+    .unwrap();
+    assert_eq!(value["state"]["sourceStats"], json!({"recordCount": 9.0}));
+    assert_eq!(
+        value["state"]["stream"]["stream_state"],
+        json!({"last_row": 10})
+    );
+}
+
+#[test]
+fn stream_status_shape() {
+    let value: Value = serde_json::from_str(&to_line(&AirbyteMessage::stream_status(
+        "Sheet1",
+        StreamStatus::Started,
+    )))
+    .unwrap();
+    assert_eq!(value["type"], "TRACE");
+    assert_eq!(value["trace"]["type"], "STREAM_STATUS");
+    assert!(value["trace"]["emitted_at"].is_number());
+    assert_eq!(
+        value["trace"]["stream_status"],
+        json!({"stream_descriptor": {"name": "Sheet1"}, "status": "STARTED"})
+    );
+}
+
+#[test]
+fn is_resumable_is_written_only_when_set() {
+    let mut stream = AirbyteStream {
+        name: "Sheet1".into(),
+        json_schema: json!({}),
+        supported_sync_modes: vec![SyncMode::FullRefresh],
+        source_defined_primary_key: None,
+        namespace: None,
+        source_defined_cursor: None,
+        is_resumable: None,
+    };
+    let line = to_line(&AirbyteMessage::catalog(vec![stream.clone()]));
+    assert!(!line.contains("is_resumable"), "{line}");
+    stream.is_resumable = Some(true);
+    let value: Value =
+        serde_json::from_str(&to_line(&AirbyteMessage::catalog(vec![stream]))).unwrap();
+    assert_eq!(value["catalog"]["streams"][0]["is_resumable"], true);
 }

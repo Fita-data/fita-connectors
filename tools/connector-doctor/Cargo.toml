@@ -8,14 +8,14 @@ publish.workspace = true
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-jsonschema = { version = "0.60", default-features = false }
+jsonschema = { version = "0.66", default-features = false }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 regex = "1"
 serde.workspace = true
 serde_json.workspace = true
 serde_norway = "0.9"
 similar = "3"
-syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+syn = { version = "3", features = ["full", "visit", "extra-traits"] }
 tempfile = "3"
 toml_edit = "0.23"
 uuid = { version = "1", features = ["v4"] }

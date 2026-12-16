@@ -55,6 +55,7 @@ fn fix(connector: &std::path::Path, answers: &str) -> connector_doctor::fix::Fix
 
 #[test]
 fn a_new_connector_gets_its_files_and_questions_then_stays_in_sync() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = copy_workspace();
     let before = packaging(&connector);
@@ -131,6 +132,7 @@ fn a_new_connector_gets_its_files_and_questions_then_stays_in_sync() {
 
 #[test]
 fn a_hand_written_dockerfile_is_checked_and_replaced_on_request() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = copy_workspace();
     std::fs::write(
@@ -213,6 +215,7 @@ fn a_hand_written_dockerfile_is_checked_and_replaced_on_request() {
 
 #[test]
 fn broken_metadata_is_reported() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = copy_workspace();
     let meta = connector.join("metadata.yaml");
@@ -251,6 +254,7 @@ fn broken_metadata_is_reported() {
 
 #[test]
 fn workspace_membership_build_failures_and_scenarios() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (dir, connector) = copy_workspace();
     let root = dir.path().join("Cargo.toml");
@@ -310,6 +314,7 @@ fn workspace_membership_build_failures_and_scenarios() {
 
 #[test]
 fn test_data_must_be_synthetic() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = copy_workspace();
     std::fs::create_dir_all(connector.join("tests")).unwrap();
@@ -344,6 +349,7 @@ fn test_data_must_be_synthetic() {
 
 #[test]
 fn a_valid_hand_written_setup_has_no_packaging_problems() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = copy_workspace();
     std::fs::write(
@@ -388,6 +394,7 @@ fn a_valid_hand_written_setup_has_no_packaging_problems() {
 
 #[test]
 fn the_data_scan_walks_folders_and_skips_binary_files() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = copy_workspace();
     let nested = connector.join("tests/fixtures/deep");
@@ -412,6 +419,7 @@ fn the_data_scan_walks_folders_and_skips_binary_files() {
 
 #[test]
 fn tests_inside_implementation_files_are_reported() {
+    let _fixture = common::fixture_lock();
     set_target_dir();
     let (_dir, connector) = copy_workspace();
     let main = connector.join("src/main.rs");
