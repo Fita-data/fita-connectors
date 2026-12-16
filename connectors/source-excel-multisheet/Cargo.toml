@@ -14,7 +14,7 @@ serde_json.workspace = true
 
 [dev-dependencies]
 airbyte-testkit.workspace = true
-rust_xlsxwriter = "0.102"
+rust_xlsxwriter = "0.106"
 tempfile = "3"
 # Same features as calamine uses, so no new crates. Used to corrupt a workbook in a test.
 zip = { version = "9", default-features = false, features = ["deflate"] }
