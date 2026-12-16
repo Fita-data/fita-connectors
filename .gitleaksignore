@@ -1,0 +1,3 @@
+# A made-up AWS key in a test of connector-doctor's secret detector, from
+# before the test marked it with gitleaks:allow.
+b47262ceea38b670c784161ef6a534088c20807a:tools/connector-doctor/tests/packaging.rs:aws-access-token:324

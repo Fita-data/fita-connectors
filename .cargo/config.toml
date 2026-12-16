@@ -1,0 +1,3 @@
+# `cargo doctor check connectors/<name>`: see tools/connector-doctor/README.md.
+[alias]
+doctor = "run --quiet -p connector-doctor --"

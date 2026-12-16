@@ -315,13 +315,14 @@ fn test_data_must_be_synthetic() {
     std::fs::create_dir_all(connector.join("tests")).unwrap();
     std::fs::write(
         connector.join("tests/data.rs"),
-        "// fixture\nconst EMAIL: &str = \"maria.lopez@gmail.com\";\nconst OK: &str = \"ana@example.com\";\n",
+        "// fixture\nconst EMAIL: &str = \"nombre.inventado@correo-inventado.es\";\nconst OK: &str = \"ana@example.com\";\n",
     )
     .unwrap();
     std::fs::create_dir_all(connector.join("integration_tests")).unwrap();
     std::fs::write(
         connector.join("integration_tests/config.json"),
-        "{\"key\": \"AKIAABCDEFGHIJKLMNOP\", \"pem\": \"-----BEGIN RSA PRIVATE KEY-----\"}",
+        // A made-up key and key header, for the detector to find.
+        "{\"key\": \"AKIAABCDEFGHIJKLMNOP\", \"pem\": \"-----BEGIN RSA PRIVATE KEY-----\"}", // gitleaks:allow
     )
     .unwrap();
     let found = check(&options(&connector, &[Layer::Data]))
@@ -333,7 +334,7 @@ fn test_data_must_be_synthetic() {
         .expect("email finding");
     assert_eq!(email.location.as_ref().and_then(|l| l.line), Some(2));
     assert!(
-        !email.evidence[0].contains("maria.lopez"),
+        !email.evidence[0].contains("nombre.inventado"),
         "evidence is masked"
     );
     assert!(has(&found, "X001", "AWS access key"));
@@ -393,11 +394,15 @@ fn the_data_scan_walks_folders_and_skips_binary_files() {
     std::fs::create_dir_all(&nested).unwrap();
     std::fs::write(
         nested.join("people.csv"),
-        "name,email\nAna,ana.garcia@outlook.es\n",
+        "name,email\nAna,persona.inventada@correo-inventado.es\n",
     )
     .unwrap();
     std::fs::write(nested.join("blob.csv"), [0xff_u8, 0xfe, 0x00, 0x41]).unwrap();
-    std::fs::write(nested.join("image.png"), "bob@gmail.com").unwrap();
+    std::fs::write(
+        nested.join("image.png"),
+        "otra.inventada@correo-inventado.es",
+    )
+    .unwrap();
     let found = check(&options(&connector, &[Layer::Data]))
         .unwrap()
         .findings;

@@ -36,6 +36,10 @@ cargo doctor check connectors/source-<name>   # for every connector you changed
 - Tests go in the `tests/` folder of each crate, never inside implementation files. Test through the public API.
 - One responsibility per module. When something has variants, like fix kinds or output formats, put each behind a small trait and pick it with a factory or a registry instead of growing a `match` in many places.
 
+## Country packs
+
+Rules for a country's tax ids, company names, addresses and phones live in [fita-packs](https://github.com/Fita-data/fita-packs), which explains how to add a country. Open an issue there with the Country pack form first, so two people do not write the same pack.
+
 ## Pull requests
 
 The description answers three things in plain sentences. What changes, why, and how you tested it. A pull request merges when CI is green and a maintainer approves it. Only maintainers push to `main`.

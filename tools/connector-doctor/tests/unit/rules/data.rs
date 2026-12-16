@@ -15,7 +15,8 @@ fn titles(findings: &[Finding]) -> Vec<&str> {
 
 #[test]
 fn flags_real_looking_data_only() {
-    let out = findings("one@example.test\nreal@gmail.com\nNIF 12345678Z and 12345678A\nES9121000418450200051332\nAKIAABCDEFGHIJKLMNOP\n-----BEGIN RSA PRIVATE KEY-----\n");
+    // Made-up values that look real, for the detectors to find.
+    let out = findings("one@example.test\nnombre.inventado@correo-inventado.es\nNIF 12345678Z and 12345678A\nES9121000418450200051332\nAKIAABCDEFGHIJKLMNOP\n-----BEGIN RSA PRIVATE KEY-----\n"); // gitleaks:allow
     let t = titles(&out);
     assert_eq!(
         t.iter().filter(|t| t.starts_with("Email")).count(),
@@ -28,7 +29,7 @@ fn flags_real_looking_data_only() {
     assert!(t.iter().any(|t| t.contains("Private key")), "{t:?}");
     let email = out.iter().find(|f| f.title.starts_with("Email")).unwrap();
     assert_eq!(email.location.as_ref().and_then(|l| l.line), Some(2));
-    assert_eq!(email.evidence[0], "re***om", "evidence is masked");
+    assert_eq!(email.evidence[0], "no***es", "evidence is masked");
 }
 
 #[test]
@@ -49,6 +50,6 @@ fn tax_ids_need_a_valid_check_letter_and_prefix() {
 #[test]
 fn invalid_ibans_and_short_values() {
     assert!(findings("ES0000000000000000000000").is_empty());
-    let out = findings("a@b.co");
+    let out = findings("a@b.zz");
     assert_eq!(out[0].evidence[0], "***", "short values are fully masked");
 }
